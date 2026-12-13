@@ -32,6 +32,11 @@ public extension Presenter {
 		}
 		_changeMonitoringPerforms[id] = perform
 
+		// Only the latest registration's chain goes on: one left from before a cleanup stops.
+		let tokenKey = "\(id).token"
+		let token = UUID()
+		_changeMonitoringPerforms[tokenKey] = token
+
 		nonisolated(unsafe) weak let weakSelf = self
 		var current: Value!
 		withObservationTracking {
@@ -40,6 +45,7 @@ public extension Presenter {
 			RunLoop.main.perform {
 				MainActor.assumeIsolated {
 					guard let self = weakSelf,
+						  self._changeMonitoringPerforms[tokenKey] as? UUID == token,
 						  let storedValue = self._changeMonitoringPerforms[valueKey]
 							as? @MainActor () -> Value,
 						  let storedPerform = self._changeMonitoringPerforms[id]

@@ -30,6 +30,13 @@ final class ChangeMonitoringPresenter {
 	var capturedOther: (any Sendable)?
 	@ObservationIgnored
 	var callCount: Int = 0
+	@ObservationIgnored
+	var countReads: Int = 0
+
+	var readTrackedCount: Int {
+		countReads += 1
+		return service.count
+	}
 
 	init(router: any TestBuilder.AssociatedRouter) {
 		self.router = router
@@ -83,6 +90,10 @@ final class ChangeMonitoringPresenter {
 			self.capturedCurrent = current
 			self.callCount += 1
 		}
+	}
+
+	func monitorReadTrackedCount() {
+		#MonitorChange(of: readTrackedCount) { _, _ in }
 	}
 }
 
@@ -208,6 +219,20 @@ struct ChangeMonitoringTests {
 		presenter.service.text = "second"
 		await Task.yield()
 		#expect(presenter.callCount == 1)
+	}
+
+	@Test("registering again after cleanup re-evaluates the value once per change")
+	func reRegistrationAfterCleanupDoesNotPileUp() async {
+		let presenter = ChangeMonitoringPresenter(router: MockRouter<TestBuilder>())
+		presenter.monitorReadTrackedCount()
+		presenter._cleanupChangeMonitoring()
+		presenter.monitorReadTrackedCount()
+		presenter.countReads = 0
+
+		presenter.service.count = 1
+		await Task.yield()
+
+		#expect(presenter.countReads == 1)
 	}
 
 	@Test("computed expression no-op change does not call perform")
