@@ -69,6 +69,8 @@ that maps screen and modal keys to views and resolves services from its
 ### Module Composition
 
 - <doc:ModuleComposition>
+- ``ModuleTabs``
+- ``ModuleTab``
 
 ### Logging
 
