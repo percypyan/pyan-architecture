@@ -60,7 +60,7 @@ extension PresenterMacro: ExtensionMacro {
 		if protocols.contains(where: { $0.trimmedDescription == "Presenter" }) {
 			let ext: DeclSyntax =
 				"""
-				extension \(type.trimmed): @MainActor Presenter {}
+				extension \(type.trimmed): Presenter {}
 				"""
 			if let extensionDecl = ext.as(ExtensionDeclSyntax.self) {
 				extensions.append(extensionDecl)

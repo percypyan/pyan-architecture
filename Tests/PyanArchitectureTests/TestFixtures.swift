@@ -74,3 +74,24 @@ struct SubTestBuilder: ModuleBuilder {
 		TestModalView()
 	}
 }
+
+// MARK: - Screen Conformance
+
+// Compiles only if `@Presenter` emits a conformance that a plain `Screen` conformance can use.
+@Observable
+@Presenter
+final class ConformanceCheckPresenter {
+	let router: any TestBuilder.AssociatedRouter
+
+	init(router: any TestBuilder.AssociatedRouter) {
+		self.router = router
+	}
+}
+
+struct ConformanceCheckScreen: Screen {
+	@State var presenter: ConformanceCheckPresenter
+
+	var screenBody: some View {
+		Text("Conformance check")
+	}
+}

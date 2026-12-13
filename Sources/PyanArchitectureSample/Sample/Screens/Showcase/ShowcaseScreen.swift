@@ -12,7 +12,7 @@ import PyanArchitecture
 // Contains only the View
 //  - Only knows about a Presenter
 
-struct ShowcaseScreen: @MainActor Screen {
+struct ShowcaseScreen: Screen {
 	@State var presenter: ShowcasePresenter
 
     var screenBody: some View {

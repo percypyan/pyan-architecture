@@ -9,7 +9,7 @@ import SwiftUI
 import PyanArchitecture
 
 @MainActor
-struct SampleBuilder: @MainActor ModuleBuilder {
+struct SampleBuilder: ModuleBuilder {
 	let container: Container
 
 	private var rootTitle: String

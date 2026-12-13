@@ -81,7 +81,7 @@ struct PresenterMacroTests {
 				var _changeMonitoringPerforms: [String: Any] = [:]
 			}
 
-			extension MyPresenter: @MainActor Presenter {
+			extension MyPresenter: Presenter {
 			}
 			""",
 			macros: testMacros
@@ -127,7 +127,7 @@ struct PresenterMacroTests {
 				var _changeMonitoringPerforms: [String: Any] = [:]
 			}
 
-			extension MyPresenter: @MainActor Presenter {
+			extension MyPresenter: Presenter {
 			}
 			""",
 			macros: testMacros
