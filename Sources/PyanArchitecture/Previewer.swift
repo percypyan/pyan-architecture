@@ -22,18 +22,18 @@ import SwiftUI
 ///
 /// typealias SamplePreviewer = Previewer<SampleBuilder>
 ///
-///	extension SamplePreviewer {
-///		init() {
-///			self.init(
-///				container: someContainer,
-///				builder: .init(someContainer),
-///				// You can provide a base FeatureManager adapted for previews.
-///				featureManager: <~someContainer
-///			)
-///		}
-///	}
+/// extension SamplePreviewer {
+///     init() {
+///         self.init(
+///             container: someContainer, // Must be overridable.
+///             builder: .init(container: someContainer),
+///             // You can provide a base FeatureManager adapted for previews.
+///             featureManager: <~someContainer
+///         )
+///     }
+/// }
 ///
-///	// Then in your preview location:
+/// // Then in your preview location:
 ///
 /// #Preview {
 ///     SamplePreviewer()
@@ -52,7 +52,7 @@ public struct Previewer<Builder: ModuleBuilder> {
 	/// Creates a new previewer.
 	///
 	/// - Parameters:
-	///   - container: The dependency injection container the module uses. Must to be overridable.
+	///   - container: The dependency injection container the module uses. Must be overridable.
 	///   - builder: The module builder that knows how to create screens and modals.
 	///   - manager: A feature manager to override (through multiplexing).
 	public init(
@@ -73,7 +73,7 @@ public struct Previewer<Builder: ModuleBuilder> {
 	/// Creates a new previewer.
 	///
 	/// - Parameters:
-	///   - container: The dependency injection container the module uses. Must to be overridable.
+	///   - container: The dependency injection container the module uses. Must be overridable.
 	///   - builder: The module builder that knows how to create screens and modals.
 	public init(
 		container: Container,
@@ -90,7 +90,7 @@ public struct Previewer<Builder: ModuleBuilder> {
 	}
 }
 
-// MARK: FeatureManager boostrapping
+// MARK: FeatureManager bootstrapping
 
 struct PreviewFeatureManagerBoostrapper<Content: View>: View {
 	let featureManager: FeatureManager
@@ -175,7 +175,7 @@ public extension Previewer {
 	}
 }
 
-// MARK: MockFeatureManagerFactory update passthrough methods
+// MARK: ConstantFeatureManagerFactory update passthrough methods
 
 public extension Previewer {
 	private func registerFeatureManager() {
@@ -190,7 +190,7 @@ public extension Previewer {
 
 	/// Sets a feature to a constant state for the preview.
 	///
-	/// This is a chainable passthrough to `ConstantFeatureManagerFactory/constant(_:state:)`.
+	/// This is a chainable passthrough to ``ConstantFeatureManagerFactory/constant(_:state:)``.
 	///
 	/// - Parameters:
 	///   - featureType: The feature type to configure.
@@ -203,7 +203,7 @@ public extension Previewer {
 
 	/// Sets a boolean feature to enabled or disabled for the preview.
 	///
-	/// This is a chainable passthrough to `ConstantFeatureManagerFactory/constant(_:enabled:)`.
+	/// This is a chainable passthrough to ``ConstantFeatureManagerFactory/constant(_:enabled:)``.
 	///
 	/// - Parameters:
 	///   - featureType: The boolean feature type to configure.
@@ -225,15 +225,15 @@ public extension Previewer {
 		)
 	}
 
-	/// Registers a dependency using a factory closure that receives the container.
+	/// Registers a dependency using a factory closure that receives a ``Resolver``.
 	///
 	/// The container must have ``Container/areDependenciesOverridable`` set to
 	/// `true`; otherwise a precondition failure is triggered.
 	///
 	/// - Parameters:
 	///   - type: The type to register.
-	///   - factory: A closure that creates the dependency, receiving the
-	///     container for resolving other dependencies.
+	///   - factory: A closure that creates the dependency, receiving a
+	///     ``Resolver`` for resolving other dependencies.
 	/// - Returns: `self`, allowing further configuration via chaining.
 	func register<T>(_ type: T.Type, factory: @escaping (Resolver) -> T) -> Self {
 		checkContainer()
@@ -267,7 +267,7 @@ public extension Previewer {
 		register(type: T.self, factory())
 	}
 
-	/// Registers a singleton dependency using a factory closure that receives the container.
+	/// Registers a singleton dependency using a factory closure that receives a ``Resolver``.
 	///
 	/// The instance is created once and reused for subsequent resolutions.
 	/// The container must have ``Container/areDependenciesOverridable`` set to
@@ -275,8 +275,8 @@ public extension Previewer {
 	///
 	/// - Parameters:
 	///   - type: The type to register.
-	///   - factory: A closure that creates the dependency, receiving the
-	///     container for resolving other dependencies.
+	///   - factory: A closure that creates the dependency, receiving a
+	///     ``Resolver`` for resolving other dependencies.
 	/// - Returns: `self`, allowing further configuration via chaining.
 	func registerSingleton<T>(_ type: T.Type, factory: @escaping (Resolver) -> T) -> Self {
 		checkContainer()

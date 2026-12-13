@@ -10,12 +10,16 @@
 /// `ModuleBuilder` extends ``RouteBuilder`` with a dependency injection
 /// ``Container``, giving each module its own isolated set of registered
 /// services. Implement this protocol to define the screens, modals, and
-/// dependencies for a feature.
+/// dependencies for a feature. The builder is itself a `View`: insert it in a
+/// view hierarchy to display the module.
 ///
 /// ```swift
 /// struct ProfileBuilder: ModuleBuilder {
 ///     let container: Container
-///     let rootScreen: ProfileScreen = .overview
+///
+///     var root: some View {
+///         root(for: .overview)
+///     }
 ///
 ///     func build(screen: ProfileScreen, with router: any AssociatedRouter) -> any View {
 ///         switch screen {

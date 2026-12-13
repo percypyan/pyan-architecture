@@ -11,7 +11,8 @@ import SwiftUI
 ///
 /// Implement ``screenBody`` instead of `body`. The default `body`
 /// implementation wraps `screenBody` and automatically calls
-/// ``Presenter/onAppear()`` and ``Presenter/onDisappear()`` on the presenter.
+/// ``Presenter/onAppear()`` and ``Presenter/onDisappear()`` on the presenter,
+/// then drops its ``MonitorChange(of:initial:perform:)`` registrations on disappear.
 ///
 /// ```swift
 /// struct ProfileScreen: Screen {

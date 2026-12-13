@@ -45,13 +45,17 @@ callback is the only connection point between the two modules.
 
 ### Separate Dependencies
 
-If the child needs services the parent does not provide, create a child
-container:
+If the child needs services the parent does not provide, give it its own
+container. A ``Container`` has no parent, so forward the services the child
+shares with the parent by resolving them from the parent container:
 
 ```swift
 case .settings:
-    let childContainer = Container(parent: container)
-        .register(SettingsService.self) { _ in DefaultSettingsService() }
-    SettingsBuilder(container: childContainer, onDismiss: { router.dismissScreen() })
+    SettingsBuilder(
+        container: Container()
+            .register(ProfileService.self) { _ in <~container }
+            .register(SettingsService.self) { _ in DefaultSettingsService() },
+        onDismiss: { router.dismissScreen() }
+    )
 ```
 

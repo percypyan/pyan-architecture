@@ -14,12 +14,15 @@ import Observation
 /// and react to lifecycle events.
 ///
 /// Mark concrete implementations with `@Observable` to automatically publish
-/// state changes to the view.
+/// state changes to the view, and with the ``Presenter()`` macro instead of
+/// conforming manually: a manual conformance has no storage for
+/// ``MonitorChange(of:initial:perform:)``, which then silently does nothing.
 ///
 /// ```swift
 /// @MainActor
 /// @Observable
-/// final class ProfilePresenter: Presenter {
+/// @Presenter
+/// final class ProfilePresenter {
 ///     let router: any ProfileBuilder.AssociatedRouter
 ///     var username: String = ""
 ///
@@ -52,6 +55,8 @@ public protocol Presenter: AnyObject, Observable {
 	var _changeMonitoringPerforms: [String: Any] { get set }
 
 	/// Called when the screen appears. The default implementation does nothing.
+	///
+	/// Call ``MonitorChange(of:initial:perform:)`` here: ``Screen`` drops its registrations on disappear.
 	func onAppear()
 
 	/// Called when the screen disappears. The default implementation does nothing.

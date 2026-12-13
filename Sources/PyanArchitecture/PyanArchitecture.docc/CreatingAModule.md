@@ -36,7 +36,7 @@ MyModule/
 ### Defining Services
 
 Services can live outside Modules, but sometimes they are specific to
-a Module an therefore should be placed in the `Module/Services` directory.
+a Module and therefore should be placed in the `Module/Services` directory.
 Define a protocol for each service. Provide a production implementation
 and a mock for previews and tests:
 
@@ -67,9 +67,9 @@ The ``ModuleBuilder`` is the single entry point for a module. It owns the
 struct MyBuilder: ModuleBuilder {
     let container: Container
 
-    var root: MyScreen {
-		root(for: .home)
-	}
+    var root: some View {
+        root(for: .home)
+    }
 
     func build(screen: MyScreen, with router: any AssociatedRouter) -> any View {
         // resolve services with <~container
@@ -90,8 +90,9 @@ Each screen has a ``Presenter``. Presenters are `@Observable` classes that:
 3. Expose state properties that the ``Screen`` view observes.
 
 Apply the ``Presenter()`` macro to your class instead of conforming to
-``Presenter`` manually. The macro adds the protocol conformance allow usage
-of ``MonitorChange(of:initial:perform:)``.
+``Presenter`` manually. The macro adds the protocol conformance and the
+storage ``MonitorChange(of:initial:perform:)`` needs: without it, the macro
+silently does nothing.
 
 ```swift
 @MainActor
@@ -117,9 +118,8 @@ to lifecycle events.
 ### Reacting to Observable Changes
 
 Use ``MonitorChange(of:initial:perform:)`` to observe an `@Observable`
-property and run a closure each time its value changes. This is
-particularly useful inside `onAppear()` or `init()` to keep presenter state
-in sync with a service:
+property and run a closure each time its value changes. Call it inside
+`onAppear()` to keep presenter state in sync with a service:
 
 ```swift
 func onAppear() {
@@ -136,7 +136,10 @@ func onAppear() {
 
 The macro deduplicates registrations based on source location, so calling
 it multiple times from the same call site (e.g. repeated `onAppear()`
-invocations) is a safe no-op.
+invocations) is a safe no-op. ``Screen`` drops every registration when the
+screen disappears, so a registration made in `init()` stops for good after
+the first disappearance, while one made in `onAppear()` resumes each time the
+screen comes back.
 
 > important: The enclosing class must be annotated with `@Presenter`.
 
@@ -144,7 +147,8 @@ invocations) is a safe no-op.
 
 A ``Screen`` defines its UI in ``Screen/screenBody`` and stores its
 presenter as a `@State` property. The default `body` implementation
-automatically calls `onAppear` and `onDisappear` on the presenter.
+automatically calls `onAppear` and `onDisappear` on the presenter, then drops
+its `#MonitorChange` registrations on disappear.
 
 ### Setting Up Previews
 
@@ -157,13 +161,13 @@ typealias MyPreviewer = Previewer<MyBuilder>
 
 extension MyPreviewer {
     init() {
-        let container = previewContainer // Any container setup for previews.
+        let container = previewContainer // An overridable container set up for previews.
         self.init(
-			container: container,
-			builder: .init(container: container),
-			// If the container already contains ``FeatureManager`` adapted for previews.
-			featureManager: <~container
-		)
+            container: container,
+            builder: .init(container: container),
+            // If the container already contains a `FeatureManager` adapted for previews.
+            featureManager: <~container
+        )
     }
 }
 #endif
@@ -182,7 +186,7 @@ Then use it in `#Preview` blocks:
 #Preview {
     MyPreviewer()
         .register(type: ProfileService.self, MockProfileService(profile: .sample))
-		.constant(SomeFeature.self, enabled: false)
+        .constant(SomeFeature.self, enabled: false)
         .preview(screen: .home)
 }
 
@@ -206,7 +210,7 @@ In unit tests, use the `MockRouter` (available via the
 calls without running real UI:
 
 ```swift
-@Test func tapsProfile() {
+@Test @MainActor func tapsProfile() {
     let router = HomePresenter.MockRouter()
     let presenter = HomePresenter(router: router, service: MockProfileService())
 

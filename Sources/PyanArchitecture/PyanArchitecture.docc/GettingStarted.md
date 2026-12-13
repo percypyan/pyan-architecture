@@ -65,7 +65,10 @@ container using the `<~` operator from PyanInject:
 ```swift
 struct MyBuilder: ModuleBuilder {
     let container: Container
-    let rootScreen: MyScreen = .home
+
+    var root: some View {
+        root(for: .home)
+    }
 
     func build(screen: MyScreen, with router: any AssociatedRouter) -> any View {
         switch screen {
@@ -78,7 +81,7 @@ struct MyBuilder: ModuleBuilder {
         }
     }
 
-	// Omit this if you have not defined a ``BuildableModal`` enum.
+    // Omit this if you have not defined a `BuildableModal` enum.
     func build(modal: MyModal) -> any Modal {
         switch modal {
         case .confirmation: ConfirmationModal()
@@ -91,8 +94,8 @@ struct MyBuilder: ModuleBuilder {
 
 A ``Presenter`` is an `@Observable` class that owns the router and exposes
 state to the view. Apply the ``Presenter()`` macro to automatically conform
-to the ``Presenter`` protocol. The ``MonitorChange(of:initial:perform:)`` 
-can be used in class annotated with `@Presenter`:
+to the ``Presenter`` protocol. ``MonitorChange(of:initial:perform:)``
+only works in a class annotated with `@Presenter`:
 
 ```swift
 @MainActor
@@ -114,11 +117,12 @@ final class HomePresenter {
 ```
 
 > tip: Do not conform to ``Presenter`` manually, always use the `@Presenter`
-macro.
+macro: a manual conformance makes ``MonitorChange(of:initial:perform:)``
+silently do nothing.
 
 ### Step 5 -- React to Observable Changes
 
-Use ``MonitorChange(of:initial:perform:)`` inside a presenter method to
+Use ``MonitorChange(of:initial:perform:)`` inside ``Presenter/onAppear()`` to
 observe an `@Observable` property and run a closure whenever its value
 changes:
 
@@ -131,7 +135,9 @@ func onAppear() {
 ```
 
 The macro automatically deduplicates registrations -- calling it multiple
-times from the same call site is a no-op. Set `initial: true` to fire
+times from the same call site is a no-op. ``Screen`` drops every registration
+when the screen disappears, so registering in `onAppear()` resumes monitoring
+each time the screen comes back. Set `initial: true` to fire
 the closure immediately with the current value, or `initial: false`
 (the default) to wait for the first change.
 
@@ -152,7 +158,8 @@ struct HomeScreen: Screen {
 
 ### Step 7 -- Display the Module
 
-``RouteBuilder`` is a `View` you can insert in any SwiftUI View hierarchy:
+A ``ModuleBuilder`` is a `View` (through ``RouteBuilder``) you can insert in
+any SwiftUI view hierarchy:
 
 ```swift
 @main
@@ -162,7 +169,7 @@ struct MyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MyBuilder(container: container).root()
+            MyBuilder(container: container)
         }
     }
 }

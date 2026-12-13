@@ -9,12 +9,12 @@
 ///
 /// Applying `@Presenter` to a `class` will:
 /// 1. Add conformance to the ``Presenter`` protocol.
-/// 2. Inject private `_changeMonitoringRegistry` and `_changeMonitoringPerforms`
-///    properties used by ``MonitorChange(of:initial:perform:)``.
+/// 2. Inject the `_changeMonitoringRegistry` and `_changeMonitoringPerforms`
+///    storage properties used by ``MonitorChange(of:initial:perform:)``.
 ///
 /// You must also apply `@Observable` to the class for observation support.
-/// You must still provide the `router` property and `Builder` typealias
-/// required by ``Presenter`` yourself; the compiler will emit an error if they are missing.
+/// You must still provide the `router` property required by ``Presenter`` yourself;
+/// its type lets the compiler infer `Builder`.
 ///
 /// ```swift
 /// @Observable
@@ -34,14 +34,15 @@ public macro Presenter() = #externalMacro(module: "PyanArchitectureMacros", type
 
 /// Monitors an observable expression for changes and invokes a closure when the value changes.
 ///
-/// Use `#MonitorChange` inside a method on a `@Presenter` class to reactively observe
-/// a value derived from `@Observable` properties.
+/// Use `#MonitorChange` inside ``Presenter/onAppear()`` on a `@Presenter` class to reactively
+/// observe a value derived from `@Observable` properties. ``Screen`` drops every registration when
+/// the screen disappears, and repeated calls from the same call site are no-ops until then.
 ///
 /// - Parameters:
 ///   - of: An expression that reads one or more observable properties (e.g., `service.text`).
 ///   - initial: When `true`, the closure is called immediately with `nil` as the previous value.
 ///     When `false`, the first observation stores the value and the closure is only called on subsequent changes.
-///     Optional, default to `false`.
+///     Defaults to `false`.
 ///   - perform: A closure receiving the optional previous value and the current value.
 ///
 /// ```swift
@@ -68,8 +69,8 @@ public macro MonitorChange<Value: Equatable>(
 ///
 /// - Parameters:
 ///   - releaseValue: The value used when the flag is **not** defined.
-///   - withAlternative: The value used when the flag **is** defined.
-///   - for: The compilation flag to check as a string literal (e.g., `"DEBUG"`, `"MOCK"`).
+///   - altValue: The value used when the flag **is** defined.
+///   - flag: The compilation flag to check as a string literal (e.g., `"DEBUG"`, `"MOCK"`).
 ///
 /// ```swift
 /// let endpoint = #value("https://api.prod.com", withAlternative: "https://api.staging.com", for: "DEBUG")

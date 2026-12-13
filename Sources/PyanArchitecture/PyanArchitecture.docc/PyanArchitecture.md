@@ -4,7 +4,7 @@ A module-based SwiftUI architecture built on dependency injection, type-safe rou
 
 ## Overview
 
-PyanArchitecture ties together four companion libraries into a cohesive
+PyanArchitecture ties together five companion libraries into a cohesive
 architecture pattern for building SwiftUI applications:
 
 - **PyanInject** -- lightweight dependency injection via ``Container``.
@@ -60,6 +60,7 @@ that maps screen and modal keys to views and resolves services from its
 
 - ``Presenter()``
 - ``MonitorChange(of:initial:perform:)``
+- ``value(_:withAlternative:for:)``
 
 ### Previewing
 

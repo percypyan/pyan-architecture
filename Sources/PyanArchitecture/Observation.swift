@@ -12,7 +12,8 @@ import Observation
 ///
 /// Unlike Swift's built-in `withObservationTracking(_:onChange:)`, which fires its `onChange`
 /// callback only once, this function automatically re-registers observation after each change,
-/// creating a persistent observation loop that runs for the lifetime of the caller.
+/// creating a persistent observation loop. The loop cannot be cancelled: it lasts as long as the
+/// observed objects, which retain `perform` and everything it captures.
 ///
 /// The `perform` closure is executed immediately and then re-executed every time an observed
 /// property changes. Re-execution is scheduled on the main run loop to coalesce rapid changes.

@@ -18,7 +18,7 @@ import Synchronization
 ///
 /// ```swift
 /// enum AppLogCategory: String, LogCategory { case network, ui }
-/// enum AppMetadata: MetadataKey { case userId }
+/// enum AppMetadata: String, MetadataKey { case userId }
 ///
 /// let logging = LoggingManager<AppLogCategory, AppMetadata>()
 ///     .boostrap { label, provider in
@@ -66,7 +66,7 @@ public final class LoggingManager<Category: LogCategory, AppMetadataKey: Metadat
 	#endif
 
 	/// Returns a logger for the given category.
-	/// 
+	///
 	/// - Parameter category: The log category to use.
 	/// - Returns: A configured `Logger` instance.
 	public func logger(for category: Category) -> Logger {
