@@ -43,14 +43,18 @@ final class ShowcasePresenter {
 		self.router = router
 		self.sampleGeneratorService = sampleGeneratorService
 
+		withObservationTracking { [weak self] in
+			guard let self else { return }
+			self.withObservationStr = self.updated(for: self.counter)
+		}
+	}
+
+	func onAppear() {
 		#MonitorChange(of: counter, initial: true) { _, current in
 			self.macroInitialTrueStr = self.updated(for: current)
 		}
 		#MonitorChange(of: counter) { _, current in
 			self.macroInitialFalseStr = self.updated(for: current)
-		}
-		withObservationTracking {
-			self.withObservationStr = self.updated(for: self.counter)
 		}
 	}
 
