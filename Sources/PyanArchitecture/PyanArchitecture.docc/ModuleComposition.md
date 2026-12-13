@@ -40,8 +40,21 @@ func build(screen: ParentScreen, with router: any AssociatedRouter) -> any View 
 }
 ```
 
-The child manages its own `NavigationStack` independently. The dismiss
-callback is the only connection point between the two modules.
+The dismiss callback is the only connection point between the two modules.
+
+### Push or Present the Child
+
+The segue of the child's screen key decides how the child is shown. Here
+`.settings` has no segue, so it is pushed:
+
+- **Pushed** -- the child joins the parent's `NavigationStack`: its screens
+  push onto the same stack, and the back button walks through both modules.
+  The child's router dismisses only the child's screens. At the child's root,
+  its `dismissScreen()` removes the child, like the back button; its
+  `dismissAll()` returns to the child's root. The parent's `dismissScreen()`,
+  which `onDismiss` calls, removes the child with every screen it pushed.
+- **Sheet or full-screen cover** -- the child gets its own `NavigationStack`
+  inside the presentation, and `onDismiss` closes the presentation.
 
 ### Separate Dependencies
 
