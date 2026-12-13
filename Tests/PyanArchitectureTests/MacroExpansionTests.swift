@@ -7,16 +7,52 @@
 
 #if os(macOS)
 
-import SwiftSyntaxMacros
-import SwiftSyntaxMacrosTestSupport
+import SwiftSyntax
+import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 @testable import PyanArchitectureMacros
 
-let testMacros: [String: Macro.Type] = [
-	"Presenter": PresenterMacro.self,
-	"MonitorChange": MonitorChangeMacro.self,
-	"value": ValueMacro.self,
+let testMacros: [String: MacroSpec] = [
+	"Presenter": MacroSpec(type: PresenterMacro.self, conformances: ["Presenter"]),
+	"MonitorChange": MacroSpec(type: MonitorChangeMacro.self),
+	"value": MacroSpec(type: ValueMacro.self),
 ]
+
+/// Reports failures to Swift Testing: the XCTest-based variant only records warnings inside a `@Test`.
+func assertMacroExpansion(
+	_ originalSource: String,
+	expandedSource: String,
+	diagnostics: [DiagnosticSpec] = [],
+	macros: [String: MacroSpec],
+	fileID: StaticString = #fileID,
+	filePath: StaticString = #filePath,
+	line: UInt = #line,
+	column: UInt = #column
+) {
+	SwiftSyntaxMacrosGenericTestSupport.assertMacroExpansion(
+		originalSource,
+		expandedSource: expandedSource,
+		diagnostics: diagnostics,
+		macroSpecs: macros,
+		indentationWidth: .tabs(1),
+		failureHandler: { failure in
+			Issue.record(
+				Comment(rawValue: failure.message),
+				sourceLocation: SourceLocation(
+					fileID: failure.location.fileID,
+					filePath: failure.location.filePath,
+					line: failure.location.line,
+					column: failure.location.column
+				)
+			)
+		},
+		fileID: fileID,
+		filePath: filePath,
+		line: line,
+		column: column
+	)
+}
 
 // MARK: - @Presenter Tests
 
@@ -114,13 +150,13 @@ struct MonitorChangeMacroTests {
 			""",
 			expandedSource: """
 			{
-				if !self._changeMonitoringRegistry.keys.contains("\\("unknown"):0:0") {
+				if !self._changeMonitoringRegistry.keys.contains("\\("test.swift"):\\(1):\\(1)") {
 					self._monitorChange(
 						of: self.service.text,
-						id: "\\("unknown"):0:0",
-						initial: true,
+						id: "\\("test.swift"):\\(1):\\(1)",
+						runClosure: true,
 						perform: { previous, current in
-							print(current)
+				print(current)
 						}
 					)
 				}
@@ -140,13 +176,13 @@ struct MonitorChangeMacroTests {
 			""",
 			expandedSource: """
 			{
-				if !self._changeMonitoringRegistry.keys.contains("\\("unknown"):0:0") {
+				if !self._changeMonitoringRegistry.keys.contains("\\("test.swift"):\\(1):\\(1)") {
 					self._monitorChange(
 						of: self.service.count,
-						id: "\\("unknown"):0:0",
-						initial: false,
+						id: "\\("test.swift"):\\(1):\\(1)",
+						runClosure: false,
 						perform: { previous, current in
-							print(current)
+				print(current)
 						}
 					)
 				}
@@ -352,7 +388,7 @@ struct ValueMacroTests {
 				DiagnosticSpec(
 					message: "'for' must be a string literal (e.g., \"DEBUG\")",
 					line: 1,
-					column: 38
+					column: 39
 				)
 			],
 			macros: testMacros

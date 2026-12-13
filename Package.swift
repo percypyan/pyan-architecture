@@ -56,7 +56,7 @@ let package = Package(
             dependencies: [
 				"PyanArchitecture",
 				"PyanArchitectureMacros",
-				.product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
+				.product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
 			]
         ),
 		.target(
