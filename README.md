@@ -35,7 +35,7 @@ Add PyanArchitecture as a local package dependency in Xcode, or reference it in 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/percypyan/pyan-architecture.git", .upToNextMinor(from: "0.5.0"))
+    .package(url: "https://github.com/percypyan/pyan-architecture.git", .upToNextMinor(from: "0.5.1"))
 ]
 ```
 
