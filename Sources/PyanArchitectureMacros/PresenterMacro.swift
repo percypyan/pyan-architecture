@@ -53,6 +53,8 @@ extension PresenterMacro: ExtensionMacro {
 		conformingTo protocols: [TypeSyntax],
 		in context: some MacroExpansionContext
 	) throws -> [ExtensionDeclSyntax] {
+		guard declaration.is(ClassDeclSyntax.self) else { return [] }
+
 		var extensions: [ExtensionDeclSyntax] = []
 
 		if protocols.contains(where: { $0.trimmedDescription == "Presenter" }) {
