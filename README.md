@@ -4,7 +4,7 @@ A module-based SwiftUI architecture built on dependency injection, type-safe rou
 
 ## Overview
 
-PyanArchitecture ties together four companion libraries into a cohesive architecture pattern for SwiftUI applications. Each feature is organized as a self-contained *module* that owns its screens, modals, services, and dependencies.
+PyanArchitecture ties together five companion libraries into a cohesive architecture pattern for SwiftUI applications. Each feature is organized as a self-contained *module* that owns its screens, modals, services, and dependencies.
 
 | Library | Role |
 |---|---|
@@ -35,7 +35,7 @@ Add PyanArchitecture as a local package dependency in Xcode, or reference it in 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/percypyan/PyanArchitecture.git", .upToNextMajor("0.2.0"))
+    .package(url: "https://github.com/percypyan/pyan-architecture.git", .upToNextMinor(from: "0.4.2"))
 ]
 ```
 
@@ -66,7 +66,10 @@ enum MyScreen: BuildableScreen {
 ```swift
 struct MyBuilder: ModuleBuilder {
     let container: Container
-    let rootScreen: MyScreen = .home
+
+    var root: some View {
+        root(for: .home)
+    }
 
     func build(screen: MyScreen, with router: any AssociatedRouter) -> any View {
         switch screen {
@@ -129,7 +132,7 @@ struct HomeScreen: Screen {
 **7. Display the module**
 
 ```swift
-MyBuilder(container: container).root()
+MyBuilder(container: container)
 ```
 
 ## Sample App
@@ -157,12 +160,6 @@ let presenter = HomePresenter(router: router, service: MockProfileService())
 presenter.goToDetail()
 #expect(router.hasNavigated(to: .detail(id: "42")))
 ```
-
-## AI disclaimer
-
-The code of this package is **entirely human-written**.
-However, AI has been used to _generate unit tests suites and documentation_. Every generated bit of code or
-documentation has been **reviewed and approved by a human developer**.
 
 ## License
 
