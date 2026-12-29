@@ -151,9 +151,11 @@ Browse the source under `Sources/PyanArchitectureSample/` or follow the step-by-
 
 ## Testing
 
-Use `MockRouter` to verify navigation logic in unit tests without running the UI:
+Add `PyanArchitectureTestSupport` to your test targets only, and use `MockRouter` to verify navigation logic without running the UI:
 
 ```swift
+import PyanArchitectureTestSupport
+
 let router = HomePresenter.MockRouter()
 let presenter = HomePresenter(router: router, service: MockProfileService())
 

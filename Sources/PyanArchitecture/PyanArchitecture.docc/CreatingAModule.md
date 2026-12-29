@@ -205,11 +205,12 @@ Then use it in `#Preview` blocks:
 
 ### Testing Presenters
 
-In unit tests, use the `MockRouter` (available via the
-``Presenter/MockRouter`` type alias in DEBUG builds) to verify navigation
-calls without running real UI:
+In unit tests, use `MockRouter` to verify navigation calls without running real
+UI. Add the `PyanArchitectureTestSupport` product to your test target to get it:
 
 ```swift
+import PyanArchitectureTestSupport
+
 @Test @MainActor func tapsProfile() {
     let router = HomePresenter.MockRouter()
     let presenter = HomePresenter(router: router, service: MockProfileService())

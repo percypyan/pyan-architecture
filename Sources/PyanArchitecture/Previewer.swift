@@ -108,7 +108,7 @@ struct PreviewFeatureManagerBoostrapper<Content: View>: View {
 		}
 		.task {
 			guard !featureManager.isReady else { return }
-			try! await featureManager.bootstrap()
+			await featureManager.bootstrap()
 		}
 	}
 }
@@ -235,7 +235,7 @@ public extension Previewer {
 	///   - factory: A closure that creates the dependency, receiving a
 	///     ``Resolver`` for resolving other dependencies.
 	/// - Returns: `self`, allowing further configuration via chaining.
-	func register<T>(_ type: T.Type, factory: @escaping (Resolver) -> T) -> Self {
+	func register<T>(_ type: T.Type, factory: @escaping @MainActor (Resolver) -> T) -> Self {
 		checkContainer()
 		container.register(type, factory: factory)
 		return self
@@ -278,7 +278,7 @@ public extension Previewer {
 	///   - factory: A closure that creates the dependency, receiving a
 	///     ``Resolver`` for resolving other dependencies.
 	/// - Returns: `self`, allowing further configuration via chaining.
-	func registerSingleton<T>(_ type: T.Type, factory: @escaping (Resolver) -> T) -> Self {
+	func registerSingleton<T>(_ type: T.Type, factory: @escaping @MainActor (Resolver) -> T) -> Self {
 		checkContainer()
 		container.registerSingleton(type, factory: factory)
 		return self

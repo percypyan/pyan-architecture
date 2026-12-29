@@ -7,6 +7,7 @@
 
 import Testing
 import Synchronization
+import PyanArchitectureTestSupport
 @testable import PyanArchitecture
 
 private enum TestLogCategory: String, LogCategory {
@@ -58,5 +59,26 @@ struct LoggingManagerTests {
 
 		#expect(spy.count == 1)
 		#expect(spy.installedHandler() is SwiftLogNoOpLogHandler)
+	}
+
+	@Test("A manager with a mock storage records its logs there")
+	func mockStorageRecordsLogs() {
+		let storage = MockLogHandler.Storage()
+		let manager = Manager(withMockStorage: storage)
+
+		manager.logger(for: .general).info("Request sent")
+
+		#expect(storage.records.map(\.event.message) == ["Request sent"])
+	}
+
+	@Test("A manager with a mock storage records its global metadata")
+	func mockStorageRecordsGlobalMetadata() {
+		let storage = MockLogHandler.Storage()
+		let manager = Manager(withMockStorage: storage)
+		manager.metadataContainer.update(.userID, value: "42")
+
+		manager.logger(for: .general).info("Request sent")
+
+		#expect(storage.records.map { $0.finalMetadata[TestMetadataKey.userID.key] } == ["42"])
 	}
 }

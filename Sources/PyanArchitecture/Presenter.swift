@@ -78,10 +78,3 @@ public extension Presenter {
 		_changeMonitoringRegistry.removeAll()
 	}
 }
-
-#if DEBUG
-public extension Presenter {
-	/// A convenience alias for the mock router type, available in DEBUG builds only.
-	typealias MockRouter = Builder.AssociatedMockRouter
-}
-#endif

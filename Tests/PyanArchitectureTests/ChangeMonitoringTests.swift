@@ -7,6 +7,7 @@
 
 import Testing
 import SwiftUI
+import PyanArchitectureTestSupport
 @testable import PyanArchitecture
 
 // MARK: - Test Presenter for Change Monitoring

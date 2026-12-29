@@ -54,24 +54,14 @@ public final class LoggingManager<Category: LogCategory, AppMetadataKey: Metadat
 		self.factory = .init(label: Self.label)
 	}
 
-	#if DEBUG
-	/// Creates a logging manager pre-configured with a mock log handler for testing.
-	///
-	/// This manager never bootstraps swift-log's `LoggingSystem`: it routes all log
-	/// output to a ``MockLogHandler`` backed by the provided storage, making it
-	/// easy to assert on logged messages in unit tests.
-	///
-	/// - Parameter storage: The backing storage that captures log entries
-	///   produced by the mock handler.
-	///
-	///  > important: This initializer is only available in **Debug** builds.
-	public init(withMockStorage storage: MockLogHandler.Storage) {
+	/// Creates a logging manager whose loggers use the given handlers, without ever bootstrapping
+	/// swift-log's `LoggingSystem`. The factory receives the ``metadataContainer``'s provider.
+	package init(handlerFactory: @Sendable @escaping (String, Logger.MetadataProvider) -> any LogHandler) {
 		self.bootstrapper = LoggingSystemBootstrapper { _, _ in }
-		self.factory = .init(label: Self.label) { label, provider in
-			MockLogHandler(label: label, storage: storage)
+		self.factory = .init(label: Self.label) { [provider = metadataContainer.provider] label in
+			handlerFactory(label, provider)
 		}
 	}
-	#endif
 
 	/// Returns a logger for the given category.
 	///

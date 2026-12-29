@@ -20,16 +20,20 @@ let package = Package(
             targets: ["PyanArchitecture"]
         ),
 		.library(
+			name: "PyanArchitectureTestSupport",
+			targets: ["PyanArchitectureTestSupport"]
+		),
+		.library(
 			name: "PyanArchitectureSample",
 			targets: ["PyanArchitectureSample"]
 		)
     ],
 	dependencies: [
-		.package(url: "https://github.com/percypyan/pyan-inject.git", .upToNextMajor(from: "0.2.0")),
-		.package(url: "https://github.com/percypyan/pyan-router.git", .upToNextMajor(from: "0.7.0")),
-		.package(url: "https://github.com/percypyan/pyan-logging.git", .upToNextMajor(from: "0.4.0")),
-		.package(url: "https://github.com/percypyan/pyan-feature-switcher.git", .upToNextMajor(from: "0.2.2")),
-		.package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMajor(from: "0.1.2")),
+		.package(url: "https://github.com/percypyan/pyan-inject.git", .upToNextMinor(from: "0.4.0")),
+		.package(url: "https://github.com/percypyan/pyan-router.git", .upToNextMinor(from: "0.9.0")),
+		.package(url: "https://github.com/percypyan/pyan-logging.git", .upToNextMinor(from: "0.5.2")),
+		.package(url: "https://github.com/percypyan/pyan-feature-switcher.git", .upToNextMinor(from: "0.4.2")),
+		.package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMinor(from: "0.3.0")),
 		.package(url: "https://github.com/swiftlang/swift-syntax.git", from: "602.0.0"),
 	],
     targets: [
@@ -51,10 +55,19 @@ let package = Package(
 				"PyanArchitectureMacros",
 			]
         ),
+		.target(
+			name: "PyanArchitectureTestSupport",
+			dependencies: [
+				"PyanArchitecture",
+				.product(name: "PyanRouterTestSupport", package: "pyan-router"),
+				.product(name: "PyanLoggingTestSupport", package: "pyan-logging"),
+			]
+		),
         .testTarget(
             name: "PyanArchitectureTests",
             dependencies: [
 				"PyanArchitecture",
+				"PyanArchitectureTestSupport",
 				"PyanArchitectureMacros",
 				.product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
 			]
