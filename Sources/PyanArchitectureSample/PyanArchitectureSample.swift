@@ -10,11 +10,13 @@ import PyanArchitecture
 
 @MainActor
 let productionContainer = {
-	Container(overridableDependencies: true)
+	Container()
 		.register(SampleGeneratorService.self, factory: { _ in
-			MockSampleGeneratorService(integer: 10)
+			ProductionSampleGeneratorService()
 		})
 }()
+
+#if DEBUG
 
 @MainActor
 let previewContainer = {
@@ -35,3 +37,5 @@ let previewContainer = {
 	SamplePreviewer()
 		.previewModule()
 }
+
+#endif

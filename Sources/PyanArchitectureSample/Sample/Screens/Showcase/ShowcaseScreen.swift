@@ -102,6 +102,8 @@ struct ShowcaseScreen: Screen {
 	}
 }
 
+#if DEBUG
+
 #Preview {
 	SamplePreviewer()
 		.register(SampleGeneratorService.self, factory: { _ in
@@ -109,3 +111,5 @@ struct ShowcaseScreen: Screen {
 		})
 		.preview(screen: .showcase(title: "Showcase"))
 }
+
+#endif

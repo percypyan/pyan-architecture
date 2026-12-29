@@ -173,9 +173,11 @@ extension MyPreviewer {
 #endif
 ```
 
-Then use it in `#Preview` blocks:
+Then use it in `#Preview` blocks. Release builds compile previews too, so guard
+the ones that use DEBUG-only code, such as `MyPreviewer` or a mock service:
 
 ```swift
+#if DEBUG
 // Preview a single screen
 #Preview {
     MyPreviewer()
@@ -200,6 +202,15 @@ Then use it in `#Preview` blocks:
 #Preview {
     MyPreviewer()
         .previewModule()
+}
+#endif
+```
+
+Leave the others unguarded:
+
+```swift
+#Preview {
+    Text("Hello, World!")
 }
 ```
 

@@ -30,7 +30,11 @@ struct ShowcaseModal: Modal {
 	}
 }
 
+#if DEBUG
+
 #Preview {
 	SamplePreviewer()
 		.preview(modal: .showcaseModal, over: .showcase(title: "Screen"), showButtonAlignment: .topTrailing)
 }
+
+#endif
